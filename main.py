@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from auth import verifyPassword , hashPassword , create_access_token , verify_access_token
 from sqlalchemy.exc import IntegrityError , SQLAlchemyError
 from fastapi.security import HTTPAuthorizationCredentials , HTTPBearer
+from test_gemini import summarize_note
 
 app = FastAPI()
 
@@ -173,5 +174,18 @@ def login_user(user : User , db : Session = Depends(get_db)):
 
     return {"access_token": access_token , "token_type" : "bearer"}
 
+@app.get("/notes/{id}/summary")
+def get_ai_summary(id : int , db : Session = Depends(get_db) , cu : database_models.UserDB = Depends(get_current_user)):
 
+    note = db.query(database_models.Notes).filter(database_models.Notes.id == id , database_models.Notes.owner_id == cu.id).first()
 
+    if note is None : 
+        raise HTTPException(status_code=404 , detail="Not Found")
+
+    
+    summary = summarize_note(note.title , note.content)
+
+    if not summary : 
+        raise HTTPException(status_code=502 , detail="Failed to Generate Summary")
+
+    return summary

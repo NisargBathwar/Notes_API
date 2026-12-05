@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f4f2ed" />
+  <meta name="description" content="Keep your notes organized and turn them into concise summaries." />
+  <title>Noted — Notes, with clarity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-icon">n</span><span>noted<span class="period">.</span></span></a>
+      <div class="nav-label">YOUR SPACE</div>
+      <nav><a class="nav-link active" href="#notes"><span class="nav-symbol">▤</span> My notes <span class="nav-count" id="note-count">0</span></a></nav>
+      <div class="sidebar-bottom">
+        <div class="ai-callout"><span class="spark">✳</span><strong>A little clarity,<br />one summary away.</strong><small>AI summaries by Gemini</small></div>
+        <div class="account"><div class="avatar" id="avatar">N</div><div class="account-copy"><strong id="account-name">Guest</strong><small>Personal workspace</small></div><button class="signout" id="signout" title="Sign out" aria-label="Sign out">↗</button></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> <strong>My notes</strong></div><div class="top-right"><span class="today" id="today"></span><button class="user-pill" id="user-pill"><span class="online"></span><span id="pill-name">Guest</span></button></div></header>
+      <div class="content">
+        <section class="hero"><div><div class="eyebrow"><i></i> YOUR PERSONAL KNOWLEDGE BASE</div><h1>Make room for<br /><em>clear thinking.</em></h1><p class="subtitle">A home for your ideas, reminders, and everything worth remembering.</p></div><button class="primary" id="new-note"><b>＋</b> New note</button></section>
+        <section class="toolbar" id="notes"><div><div class="section-kicker">THE COLLECTION</div><h2>Your notes <span id="heading-count"></span></h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search notes" aria-label="Search notes" /></label></section>
+        <section class="note-grid" id="note-grid"></section>
+        <section class="empty" id="empty"><div class="empty-icon">✳</div><h3>Your first thought starts here.</h3><p>Save a note, then let Gemini help you find the short version.</p><button class="text-link" id="first-note">Create a note <span>→</span></button></section>
+        <footer class="footer"><span>Keep the good ideas close.</span><span>NOTED <b>·</b> 2026</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="backdrop" id="auth-modal" aria-hidden="true">
+    <section class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="close" data-close="auth-modal" aria-label="Close">×</button>
+      <div class="modal-brand"><span class="brand-icon">n</span> noted<span class="period">.</span></div>
+      <div class="eyebrow"><i></i> YOUR PERSONAL WORKSPACE</div>
+      <h2 id="auth-title">Welcome back.</h2><p class="modal-copy" id="auth-copy">Sign in to your notes.</p>
+      <div class="tabs"><button class="tab selected" data-mode="login">Sign in</button><button class="tab" data-mode="register">Create account</button></div>
+      <form id="auth-form"><label for="username">USERNAME</label><input id="username" autocomplete="username" required placeholder="Your username" /><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password" /><div class="error" id="auth-error"></div><button class="primary full" id="auth-submit" type="submit">Sign in <span>→</span></button></form>
+      <p class="fine-print">Your notes are private to your account.</p>
+    </section>
+  </div>
+
+  <div class="backdrop" id="note-modal" aria-hidden="true">
+    <section class="modal note-modal" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+      <button class="close" data-close="note-modal" aria-label="Close">×</button>
+      <div class="eyebrow"><i></i> CAPTURE THE THOUGHT</div><h2 id="note-modal-title">New note</h2><p class="modal-copy">Get it down now. You can polish it later.</p>
+      <form id="note-form"><input type="hidden" id="note-id" /><label for="note-title">TITLE</label><input id="note-title" maxlength="160" required placeholder="Give this note a name" /><label for="note-content">YOUR NOTE</label><textarea id="note-content" rows="8" required placeholder="Start writing…"></textarea><div class="error" id="note-error"></div><div class="actions"><button class="secondary" type="button" data-close="note-modal">Cancel</button><button class="primary" id="note-submit" type="submit">Save note <span>→</span></button></div></form>
+    </section>
+  </div>
+
+  <div class="backdrop" id="summary-modal" aria-hidden="true">
+    <section class="modal summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+      <button class="close" data-close="summary-modal" aria-label="Close">×</button>
+      <div class="summary-heading"><span class="summary-spark">✳</span><span class="eyebrow"><i></i> GEMINI SUMMARY</span></div>
+      <h2 id="summary-title">A clearer view.</h2><p class="summary-note-title" id="summary-note-title"></p><div class="summary-content" id="summary-content"></div><div class="summary-foot"><span>AI-generated from your note</span><button class="secondary" data-close="summary-modal">Done</button></div>
+    </section>
+  </div>
+</body>
+</html>
