@@ -13,3 +13,4 @@ services:
         generateValue: true
       - key: API_KEY
         sync: false
+
