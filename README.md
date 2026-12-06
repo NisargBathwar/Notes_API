@@ -1,31 +1,82 @@
-# Noted — AI Notes App
+# Notes API
 
-A notes app with account-based access, full CRUD, and Gemini-powered summaries. Each signed-in user can view and manage their own notes.
+A REST API for personal notes. Users register and log in, and each user can only see and change their own notes. It can also generate a short AI summary of a note.
 
 ## Features
 
-- Register and sign in with username and password
-- Password hashing with Argon2
-- JWT authentication with 30-minute access tokens
-- Create, view, edit, search, and delete notes
-- Generate an AI summary for a note with Gemini
-- Responsive frontend served by the same app as the API
+- User registration and login
+- Passwords hashed with Argon2
+- JWT access tokens that expire after 30 minutes
+- Create, read, update and delete notes
+- Per-user access: users can only view, edit, delete or summarise their own notes
+- AI note summary using the Gemini API
 
 ## Tech Stack
 
-- Python, FastAPI, SQLAlchemy
+- Python
+- FastAPI
 - PostgreSQL
-- JWT with PyJWT
-- Argon2 password hashing with `pwdlib`
-- Google Gen AI SDK and Gemini API
-- HTML, CSS, and JavaScript
-- Render
+- SQLAlchemy
+- PyJWT (JSON Web Tokens)
+- pwdlib with Argon2 (password hashing)
+- Google Gemini API (`google-genai`)
 
-## Run Locally
+## Setup
 
-1. Clone the repository and open the project folder.
+1. Clone the repository and open the folder.
 2. Create and activate a virtual environment:
-
-   ```bash
+   ```
    python3 -m venv venv
    source venv/bin/activate
+   ```
+3. Install the packages:
+   ```
+   pip install fastapi uvicorn sqlalchemy psycopg2-binary python-dotenv pyjwt "pwdlib[argon2]" google-genai
+   ```
+4. Create a PostgreSQL database.
+5. Create a `.env` file in the project folder:
+   ```
+   DATABASE_URL=postgresql+psycopg2://USER:PASSWORD@localhost:5432/DATABASE_NAME
+   SECRET_KEY=your-long-random-secret
+   GEMINI_API_KEY=your-gemini-api-key
+   ```
+   Never commit this file.
+6. Run the server:
+   ```
+   uvicorn main:app --reload
+   ```
+7. Open `http://127.0.0.1:8000/docs` to try the API.
+
+## Authentication
+
+1. Register with `POST /notes/RegisterUser`.
+2. Log in with `POST /notes/LoginUser` to get an `access_token`.
+3. In `/docs`, click **Authorize** and paste the token.
+4. Protected endpoints read the token from the `Authorization: Bearer <token>` header.
+
+## Endpoints
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/notes/RegisterUser` | No | Create a new user |
+| POST | `/notes/LoginUser` | No | Log in and get a token |
+| GET | `/notes/Current_User` | Yes | Get the logged-in user |
+| GET | `/notes` | Yes | List your notes |
+| POST | `/notes/add` | Yes | Create a note |
+| PUT | `/notes/update?id=` | Yes | Update one of your notes |
+| DELETE | `/notes/delete?id=` | Yes | Delete one of your notes |
+| GET | `/notes/{id}/summary` | Yes | AI summary of one of your notes |
+
+## AI Summary
+
+`GET /notes/{id}/summary` looks up the note, checks that it belongs to the logged-in user, and sends its title and content to the Gemini API to get a short summary. Other users' notes return 404.
+
+**Privacy note:** the note text is sent to a third-party API (Google Gemini) to generate the summary, so don't use it with sensitive information. The free tier may have usage limits.
+
+## What I Learned
+
+- How token-based authentication works, from login to verifying a token on each request
+- Why passwords are hashed and not stored
+- How to tie data to a user so that people can't access each other's notes
+- Using FastAPI dependencies for the database session and the current user
+- Calling an external AI API safely: keys in environment variables, ownership checks before sending data, and error handling
