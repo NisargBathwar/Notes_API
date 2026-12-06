@@ -2,14 +2,18 @@
 
 A REST API for personal notes. Users register and log in, and each user can only see and change their own notes. It can also generate a short AI summary of a note.
 
+**Live demo:** https://notes-api-y36y.onrender.com
+*(Hosted on a free plan, so the first load can take up to a minute.)*
+
 ## Features
 
 - User registration and login
 - Passwords hashed with Argon2
-- JWT access tokens that expire after 30 minutes
+- JWT access tokens that expire after 30 minutes (HTTP Bearer)
 - Create, read, update and delete notes
 - Per-user access: users can only view, edit, delete or summarise their own notes
 - AI note summary using the Gemini API
+- Simple web UI for trying the API
 
 ## Tech Stack
 
@@ -20,6 +24,8 @@ A REST API for personal notes. Users register and log in, and each user can only
 - PyJWT (JSON Web Tokens)
 - pwdlib with Argon2 (password hashing)
 - Google Gemini API (`google-genai`)
+- Simple HTML/JS frontend
+- Deployed on Render
 
 ## Setup
 
@@ -69,14 +75,19 @@ A REST API for personal notes. Users register and log in, and each user can only
 
 ## AI Summary
 
-`GET /notes/{id}/summary` looks up the note, checks that it belongs to the logged-in user, and sends its title and content to the Gemini API to get a short summary. Other users' notes return 404.
+The summary endpoint finds the note, checks that it belongs to the logged-in user, and sends its title and content to the Gemini API to get a short summary. Other users' notes return 404, and errors from the AI service are returned as a clean error instead of crashing the API.
 
-**Privacy note:** the note text is sent to a third-party API (Google Gemini) to generate the summary, so don't use it with sensitive information. The free tier may have usage limits.
+**Privacy note:** the note text is sent to a third-party API (Google Gemini) to generate the summary, so don't use it with sensitive information. The free tier has usage limits.
+
+## Deployment
+
+Deployed on Render. Environment variables (`DATABASE_URL`, `SECRET_KEY`, `GEMINI_API_KEY`) are set in Render's settings, and the `.env` file is never committed.
 
 ## What I Learned
 
-- How token-based authentication works, from login to verifying a token on each request
+- Token-based authentication, from login to verifying a token on each request
 - Why passwords are hashed and not stored
-- How to tie data to a user so that people can't access each other's notes
+- Tying data to a user so people can't access each other's notes
 - Using FastAPI dependencies for the database session and the current user
 - Calling an external AI API safely: keys in environment variables, ownership checks before sending data, and error handling
+- Deploying a FastAPI and PostgreSQL app and managing secrets through environment variables
